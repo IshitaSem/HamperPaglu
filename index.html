@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hamperpaglu | Preview Your Hamper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Georgia, serif;
+  background:#f6d6dc;
+  color:#6b3e3e;
+}
+
+header{
+  background:linear-gradient(90deg,#f2c1cb,#f8dde3);
+  padding:35px;
+  text-align:center;
+  font-size:34px;
+  letter-spacing:3px;
+  font-weight:bold;
+}
+
+section{
+  max-width:1150px;
+  margin:40px auto;
+  background:#fff6f2;
+  padding:40px;
+  border-radius:20px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.08);
+}
+
+h2{
+  color:#b76e79;
+  border-bottom:2px solid #b76e79;
+  display:inline-block;
+  padding-bottom:6px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:25px;
+}
+
+.card{
+  background:#fdecef;
+  padding:18px;
+  border-radius:18px;
+  text-align:center;
+  border:1px solid #e8bfc6;
+}
+
+.card img{
+  width:100%;
+  height:160px;
+  object-fit:cover;
+  border-radius:14px;
+}
+
+select,input{
+  width:100%;
+  padding:8px;
+  margin-top:8px;
+  border-radius:10px;
+  border:1px solid #d7a3ad;
+}
+
+.add-btn{
+  margin-top:10px;
+  width:100%;
+  padding:12px;
+  background:#c97b8a;
+  color:white;
+  border:none;
+  border-radius:25px;
+  cursor:pointer;
+}
+
+/* CART */
+.cart-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:#fdecef;
+  padding:14px;
+  border-radius:14px;
+  margin-bottom:12px;
+}
+
+.cart-item img{
+  width:60px;
+  height:60px;
+  border-radius:10px;
+}
+
+.cart-info{
+  flex:1;
+  font-size:14px;
+}
+
+.remove-btn{
+  background:#ff5f6d;
+  color:white;
+  border:none;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  cursor:pointer;
+  font-size:16px;
+}
+
+/* PRINT */
+@media print{
+  .add-btn, .remove-btn, select, input{
+    display:none !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>HAMPERPAGLU</header>
+
+<!-- HAMPERS (FIRST) -->
+<section>
+<h2>Hampers</h2>
+<div class="grid" id="hamper"></div>
+</section>
+
+<!-- CROCHET -->
+<section>
+<h2>Crochet Add Ons</h2>
+<div class="grid" id="crochet"></div>
+</section>
+
+<!-- NECKLACE -->
+<section>
+<h2>Necklaces</h2>
+<div class="grid" id="necklace"></div>
+</section>
+
+<!-- EARRINGS -->
+<section>
+<h2>Earrings</h2>
+<div class="grid" id="earrings"></div>
+</section>
+
+<!-- BRACELET -->
+<section>
+<h2>Bracelets</h2>
+<div class="grid" id="bracelet"></div>
+</section>
+
+<!-- PHONE CHARM -->
+<section>
+<h2>Phone Charms</h2>
+<div class="grid" id="phonecharm"></div>
+</section>
+
+<!-- CART -->
+<section>
+<h2>Your Selection (Screenshot / Print)</h2>
+<div id="cart"></div>
+<h3>Total Estimate: ₹<span id="total">0</span></h3>
+
+<p style="font-size:14px">
+📸 Screenshot or 🖨️ print this page and send it on Instagram  
+<strong>@theglam._.aura</strong>
+</p>
+
+<button class="add-btn" onclick="window.print()">Print Selection</button>
+</section>
+
+<script>
+let cart = [];
+let total = 0;
+
+/* DATA */
+/* HAMPERS */
+const hamperItems = [
+  ["Hamper – Pink Theme",299,"images/hamper/Pink.png"],
+  ["Hamper – Purple Theme",299,"images/hamper/Purple.png"],
+  ["Hamper – Blue Theme",299,"images/hamper/Blue.png"],
+  ["Hamper – Peach Theme",299,"images/hamper/Peach.png"],
+  ["Hamper – Yellow Theme",299,"images/hamper/Yellow.png"]
+];
+
+/* ADDONS (UPDATED IMAGE NAMES) */
+const crochetItems = [
+  ["Rose",199,"images/crochet (1).jpg"],
+  ["Sunflower",199,"images/crochet (2).jpg"],
+  ["Tulip",189,"images/crochet (3).jpg"],
+  ["Teddy",299,"images/crochet (4).jpg"]
+];
+
+const necklaceItems = [
+  ["Necklace",399,"images/necklace/necklace (1).jpg"],
+  ["Necklace",449,"images/necklace/necklace (2).jpg"]
+];
+
+const earringsItems = [
+  ["Hoop Earrings",349,"images/earrings (1).jpg"],
+  ["Stud Earrings",299,"images/earrings (2).jpg"]
+];
+
+const braceletItems = [
+  ["Charm Bracelet",249,"images/bracelet (1).jpg"],
+  ["Beaded Bracelet",199,"images/bracelet (2).jpg"]
+];
+
+const phoneCharmItems = [
+  ["Pastel Phone Charm",199,"images/phonecharm (1).jpg"],
+  ["Cute Phone Charm",179,"images/phonecharm (2).jpg"]
+];
+
+/* CART */
+function renderCart(){
+  const cartDiv = document.getElementById("cart");
+  cartDiv.innerHTML = "";
+
+  cart.forEach((item,index)=>{
+    cartDiv.innerHTML += `
+      <div class="cart-item">
+        <img src="${item.img}">
+        <div class="cart-info">
+          <strong>${item.name}</strong><br>
+          ${item.type} | ${item.color}<br>
+          Qty: ${item.qty}<br>
+          ₹${item.price * item.qty}
+        </div>
+        <button class="remove-btn" onclick="removeItem(${index})">✕</button>
+      </div>
+    `;
+  });
+
+  document.getElementById("total").innerText = total;
+}
+
+function addItem(name, price, type, color, qty, img){
+  cart.push({name, price, type, color, qty, img});
+  total += price * qty;
+  renderCart();
+}
+
+function removeItem(index){
+  total -= cart[index].price * cart[index].qty;
+  cart.splice(index,1);
+  renderCart();
+}
+
+/* GENERATOR */
+function generate(items, containerId, type){
+  const container = document.getElementById(containerId);
+  items.forEach((item, idx) => {
+    container.innerHTML += `
+      <div class="card">
+        <img src="${item[2]}" alt="${item[0]}">
+        <h4>${item[0]}</h4>
+        <p>₹${item[1]}</p>
+
+        ${type !== "Hamper" ? `
+        <select id="color-${containerId}-${idx}">
+          <option>Pink</option>
+          <option>Purple</option>
+          <option>Blue</option>
+          <option>Peach</option>
+          <option>Yellow</option>
+        </select>` : ''}
+
+        <input type="number" min="1" value="1" id="qty-${containerId}-${idx}">
+
+        <button class="add-btn" onclick="
+          addItem(
+            '${item[0]}',
+            ${item[1]},
+            '${type}',
+            ${type !== "Hamper" ? "document.getElementById('color-"+containerId+"-"+idx+"').value" : "'Default'"},
+            parseInt(document.getElementById('qty-${containerId}-${idx}').value),
+            '${item[2]}'
+          )
+        ">
+          Add to Preview
+        </button>
+      </div>
+    `;
+  });
+}
+
+
+/* LOAD */
+generate(hamperItems,"hamper","Hamper");
+generate(crochetItems,"crochet","Crochet");
+generate(necklaceItems,"necklace","Necklace");
+generate(earringsItems,"earrings","Earrings");
+generate(braceletItems,"bracelet","Bracelet");
+generate(phoneCharmItems,"phonecharm","Phone Charm");
+</script>
+
+</body>
+</html>
